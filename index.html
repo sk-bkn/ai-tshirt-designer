@@ -35,12 +35,18 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .tshirt-container {
+    .main-content {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 60px;
       padding: 20px;
+    }
+
+    .tshirt-wrapper {
+      position: relative;
+      display: inline-block;
     }
 
     .tshirt-image {
@@ -50,14 +56,65 @@
       border-radius: 12px;
       filter: drop-shadow(0 12px 32px rgba(0,0,0,0.4));
     }
+
+    .tshirt-text-overlay {
+      position: absolute;
+      top: 36%;
+      left: 52%;
+      transform: translate(-50%, -50%);
+      font-family: Arial, sans-serif;
+      font-size: 29px;
+      font-weight: bold;
+      color: #000000;
+      text-align: center;
+      width: 55%;
+      word-wrap: break-word;
+      pointer-events: none;
+      text-shadow: 0 0 2px rgba(255,255,255,0.3);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls textarea {
+      width: 280px;
+      height: 120px;
+      padding: 14px 16px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: #0f0f23;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .controls textarea::placeholder {
+      color: #666;
+    }
+
+    .controls textarea:focus {
+      border-color: #555;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>Use AI to Custom Design a T-Shirt</h1>
   </header>
-  <div class="tshirt-container">
-    <img class="tshirt-image" src="model.png" alt="Model wearing a blank white t-shirt"/>
+  <div class="main-content">
+    <div class="tshirt-wrapper">
+      <img class="tshirt-image" src="model.png" alt="Model wearing a blank white t-shirt"/>
+      <div class="tshirt-text-overlay" id="tshirtText"></div>
+    </div>
+    <div class="controls">
+      <textarea id="textInput" placeholder="enter your text here" oninput="document.getElementById('tshirtText').textContent = this.value"></textarea>
+    </div>
   </div>
 </body>
 </html>
