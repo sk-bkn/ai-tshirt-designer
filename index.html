@@ -132,6 +132,83 @@
       text-align: center;
       min-height: 20px;
     }
+
+    .error-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .error-popup {
+      background: #1e1e3a;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 460px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .error-popup .error-summary {
+      font-size: 16px;
+      color: #ffffff;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .error-popup .error-full {
+      font-size: 13px;
+      color: #aaa;
+      background: #0f0f23;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 20px;
+      text-align: left;
+      word-break: break-word;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .error-popup .error-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .error-popup .error-buttons button {
+      width: auto;
+      padding: 10px 24px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .error-popup .btn-details {
+      background: #333;
+      color: #fff;
+    }
+
+    .error-popup .btn-details:hover {
+      background: #444;
+    }
+
+    .error-popup .btn-goback {
+      background: #ffffff;
+      color: #1a1a2e;
+    }
+
+    .error-popup .btn-goback:hover {
+      background: #e0e0e0;
+    }
   </style>
 </head>
 <body>
@@ -198,10 +275,51 @@
           status.textContent = 'No image was generated. Try a different prompt.';
         }
       } catch (err) {
-        status.textContent = 'Error: ' + err.message;
+        showErrorPopup(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Enter';
+      }
+    }
+    function summarizeError(fullError) {
+      if (fullError.includes('quota') || fullError.includes('429'))
+        return 'Your free API usage limit has been reached. Please try again later.';
+      if (fullError.includes('401') || fullError.includes('API key'))
+        return 'The API key is invalid or has expired.';
+      if (fullError.includes('404') || fullError.includes('not found'))
+        return 'The AI model could not be found. It may have been updated.';
+      if (fullError.includes('500') || fullError.includes('internal'))
+        return 'The server encountered an unexpected error. Please try again.';
+      if (fullError.includes('network') || fullError.includes('Failed to fetch'))
+        return 'Could not connect to the server. Check your internet connection.';
+      return 'Something went wrong while generating your design.';
+    }
+
+    function showErrorPopup(fullError) {
+      const overlay = document.createElement('div');
+      overlay.className = 'error-overlay';
+      overlay.innerHTML = `
+        <div class="error-popup">
+          <div class="error-summary">${summarizeError(fullError)}</div>
+          <div class="error-full" style="display:none;"></div>
+          <div class="error-buttons">
+            <button class="btn-details" onclick="toggleFullError(this)">Display full error</button>
+            <button class="btn-goback" onclick="this.closest('.error-overlay').remove()">Go back</button>
+          </div>
+        </div>
+      `;
+      overlay.querySelector('.error-full').textContent = fullError;
+      document.body.appendChild(overlay);
+    }
+
+    function toggleFullError(btn) {
+      const fullErrorDiv = btn.closest('.error-popup').querySelector('.error-full');
+      if (fullErrorDiv.style.display === 'none') {
+        fullErrorDiv.style.display = 'block';
+        btn.textContent = 'Hide full error';
+      } else {
+        fullErrorDiv.style.display = 'none';
+        btn.textContent = 'Display full error';
       }
     }
   </script>
