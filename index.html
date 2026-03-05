@@ -57,20 +57,21 @@
       filter: drop-shadow(0 12px 32px rgba(0,0,0,0.4));
     }
 
-    .tshirt-text-overlay {
+    .tshirt-design-overlay {
       position: absolute;
       top: 36%;
       left: 52%;
       transform: translate(-50%, -50%);
-      font-family: Arial, sans-serif;
-      font-size: 29px;
-      font-weight: bold;
-      color: #000000;
-      text-align: center;
       width: 55%;
-      word-wrap: break-word;
       pointer-events: none;
-      text-shadow: 0 0 2px rgba(255,255,255,0.3);
+      text-align: center;
+    }
+
+    .tshirt-design-overlay img {
+      max-width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
 
     .controls {
@@ -101,6 +102,36 @@
     .controls textarea:focus {
       border-color: #555;
     }
+
+    .controls button {
+      width: 280px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1a1a2e;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .controls button:hover {
+      background: #e0e0e0;
+    }
+
+    .controls button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    .status-message {
+      color: #888;
+      font-size: 14px;
+      text-align: center;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
@@ -110,11 +141,69 @@
   <div class="main-content">
     <div class="tshirt-wrapper">
       <img class="tshirt-image" src="model.png" alt="Model wearing a blank white t-shirt"/>
-      <div class="tshirt-text-overlay" id="tshirtText"></div>
+      <div class="tshirt-design-overlay" id="designOverlay"></div>
     </div>
     <div class="controls">
-      <textarea id="textInput" placeholder="enter your text here" oninput="document.getElementById('tshirtText').textContent = this.value"></textarea>
+      <textarea id="textInput" placeholder="enter your text here"></textarea>
+      <button type="button" id="generateBtn" onclick="generateDesign()">Enter</button>
+      <div class="status-message" id="status"></div>
     </div>
   </div>
+  <script>
+    const API_KEY = 'AIzaSyC8nHpJT5LvQpVzVAt56u7QjOfOvwlK5So';
+    const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent';
+
+    async function generateDesign() {
+      const prompt = document.getElementById('textInput').value.trim();
+      if (!prompt) return;
+
+      const btn = document.getElementById('generateBtn');
+      const status = document.getElementById('status');
+      const overlay = document.getElementById('designOverlay');
+
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      status.textContent = 'Creating your design...';
+
+      try {
+        const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Generate a t-shirt design image for the following prompt. The design should have a transparent or white background, suitable for printing on a white t-shirt: ${prompt}`
+              }]
+            }],
+            generationConfig: {
+              responseModalities: ['TEXT', 'IMAGE']
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'API request failed');
+        }
+
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const imagePart = parts.find(p => p.inline_data);
+
+        if (imagePart) {
+          const { mime_type, data: b64 } = imagePart.inline_data;
+          overlay.innerHTML = `<img src="data:${mime_type};base64,${b64}" alt="Generated design"/>`;
+          status.textContent = '';
+        } else {
+          status.textContent = 'No image was generated. Try a different prompt.';
+        }
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enter';
+      }
+    }
+  </script>
 </body>
 </html>
