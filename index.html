@@ -43,9 +43,12 @@
       padding: 20px;
     }
 
-    .tshirt {
-      width: 400px;
+    .tshirt-image {
+      max-width: 440px;
+      width: 100%;
       height: auto;
+      border-radius: 12px;
+      filter: drop-shadow(0 12px 32px rgba(0,0,0,0.4));
     }
   </style>
 </head>
@@ -54,32 +57,7 @@
     <h1>Use AI to Custom Design a T-Shirt</h1>
   </header>
   <div class="tshirt-container">
-    <svg class="tshirt" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
-      <!-- T-shirt shape -->
-      <path d="
-        M 120 0
-        L 40 50
-        L 0 130
-        L 55 155
-        L 85 85
-        L 85 480
-        L 315 480
-        L 315 85
-        L 345 155
-        L 400 130
-        L 360 50
-        L 280 0
-        Q 260 35 200 40
-        Q 140 35 120 0
-        Z
-      " fill="#ffffff" stroke="#e0e0e0" stroke-width="1.5"/>
-      <!-- Neckline -->
-      <path d="
-        M 120 0
-        Q 140 35 200 40
-        Q 260 35 280 0
-      " fill="none" stroke="#d0d0d0" stroke-width="2"/>
-    </svg>
+    <img class="tshirt-image" src="model.png" alt="Model wearing a blank white t-shirt"/>
   </div>
 </body>
 </html>
