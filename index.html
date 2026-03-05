@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI T-Shirt Designer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1a1a2e;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #e2e2e2, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tshirt-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .tshirt {
+      width: 400px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Use AI to Custom Design a T-Shirt</h1>
+  </header>
+  <div class="tshirt-container">
+    <svg class="tshirt" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
+      <!-- T-shirt shape -->
+      <path d="
+        M 120 0
+        L 40 50
+        L 0 130
+        L 55 155
+        L 85 85
+        L 85 480
+        L 315 480
+        L 315 85
+        L 345 155
+        L 400 130
+        L 360 50
+        L 280 0
+        Q 260 35 200 40
+        Q 140 35 120 0
+        Z
+      " fill="#ffffff" stroke="#e0e0e0" stroke-width="1.5"/>
+      <!-- Neckline -->
+      <path d="
+        M 120 0
+        Q 140 35 200 40
+        Q 260 35 280 0
+      " fill="none" stroke="#d0d0d0" stroke-width="2"/>
+    </svg>
+  </div>
+</body>
+</html>
